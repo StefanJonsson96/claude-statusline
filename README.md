@@ -114,7 +114,11 @@ format from one of those projects.
 
 ## Alignment
 
-I am on a 1920x1080 full-width Windows Terminal with quake mode, so icons might not be aligned on other setups.
+I use a full-width Windows Terminal in quake mode, so icons might not be aligned on other setups.
+
+On a primary screen wider than 1920 pixels (after Windows scaling), Spotify goes at the end of the first line. On
+narrower screens it gets a second line, so long titles have room. The width is cached for 5 minutes in
+`%TEMP%\claude-screen-width.txt`.
 The Spotify logo is nudged to line up with the 📁 emoji; see [fonts/README.md](fonts/README.md) to change that.
 
 ## Uninstall

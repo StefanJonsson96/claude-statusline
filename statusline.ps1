@@ -29,6 +29,19 @@ function Start-Helper($name) {
     Start-Process dotnet -WindowStyle Hidden -ArgumentList 'run', "`"$(Join-Path $PSScriptRoot "$name.cs")`""
 }
 
+# Width of the primary screen in logical pixels (after Windows scaling, which also scales the terminal font). Loading
+# Windows Forms costs ~100 ms, so the width is cached for 5 minutes.
+function Get-ScreenWidth {
+    $cache = Join-Path $env:TEMP 'claude-screen-width.txt'
+    if (([DateTime]::UtcNow - [IO.File]::GetLastWriteTimeUtc($cache)).TotalMinutes -lt 5) {
+        try { return [int][IO.File]::ReadAllText($cache) } catch { }
+    }
+    Add-Type -AssemblyName System.Windows.Forms
+    $width = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds.Width
+    try { [IO.File]::WriteAllText($cache, "$width") } catch { }
+    $width
+}
+
 # Current folder
 $cwd = if ($data.workspace.current_dir) { $data.workspace.current_dir } else { $data.cwd }
 if ($cwd) { $segments.Add("`u{1F4C1} $(Split-Path $cwd -Leaf)") }
@@ -161,6 +174,10 @@ if ($spotify.Count -ge 6) {
     if ($spotify.Count -ge 7 -and $spotify[6]) { $nowPlaying += "  `u{F028}  $($spotify[6])" }
 }
 
-# Line 1: session info. Line 2: Spotify, on its own row so long titles have room.
+# Screens wider than 1920 fit Spotify at the end of line 1; on narrower ones it gets line 2 so long titles have room
+if ($nowPlaying -and (Get-ScreenWidth) -gt 1920) {
+    $segments.Add($nowPlaying)
+    $nowPlaying = $null
+}
 Write-Output ($segments -join '  ')
 if ($nowPlaying) { Write-Output $nowPlaying }
